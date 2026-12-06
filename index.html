@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅游信息平台</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        
+        .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 10px;
+            background-color: hsl(223, 82%, 89%);
+        }
+        
+        header {
+            display: flex;
+            align-items: center;
+        }
+        
+        header h2 {
+            margin: 0;
+            color: #333;
+        }
+        
+        .mainContainer {
+            display: flex;
+        }
+        
+        .sideBar {
+            width: 200px;
+            padding: 20px;
+            background-color: hwb(212 83% 3%);
+            border-right: 1px solid hsl(205, 80%, 92%);
+        }
+        
+        .sideBar a {
+            display: block;
+            color: #333;
+            padding: 10px;
+            text-decoration: none;
+        }
+        
+        .sideBar a:hover {
+            background-color: hsl(229, 83%, 68%);
+        }
+        
+        .content {
+            flex-grow: 1;
+            padding: 20px;
+        }
+        
+        .searchBox {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .searchBox input[type="search"] {
+            padding: 8px 10px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+            outline: none;
+        }
+        
+        .searchBox button {
+            padding: 8px 12px;
+            border: none;
+            background-color: hsl(272, 77%, 66%);
+            color: white;
+            font-size: 16px;
+            margin-left: 10px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        .searchBox button:hover {
+            background-color: hsl(272, 77%, 66%);
+        }
+        
+        .provinces {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .provinces button {
+            flex: 1 1 calc(20% - 10px);
+            padding: 10px;
+            background-color: rgb(140, 197, 247);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: center;
+        }
+        
+        .provinces button:hover {
+            background-color: hwb(290 76% 5%);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        table, th, td {
+            border: 1px solid hwb(309 61% 2%);
+        }
+        
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: rgb(249, 213, 251);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 10px;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+        }
+        
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover,
+        .close:focus {
+            color: black;
+        }
+        .active { font-weight: bold; }
+        #locationModal {
+            position: fixed;
+            top: 10%;
+            left: 10%;
+            width: 80%;
+            height: 80%;
+            background-color: white;
+            border: 1px solid #ccc;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: auto;
+        }
+        #modalContent {
+            padding: 20px;
+        }
+        a {
+    color: inherit;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <header>
+                <h2>旅游信息平台</h2>
+            </header>
+        </div>
+        <div class="mainContainer">
+            <div class="sideBar">
+                <a href="./testing.html">搜索</a><!-- <a href="javascript:void(0)" onclick="showSearch()">搜索</a> -->
+                <a href="javascript:void(0)" onclick="showDistribution()">分布</a>
+                <a href="./web_for_scenic.html">推荐</a>
+            </div>
+            <div class="content">
+                <div id="searchContainer">
+                    <div class="searchBox">
+                        <input type="search" id="searchQuery" placeholder="请输入..." autocomplete="off">
+                        <button onclick="search()">搜索</button>
+                    </div>
+                    <div id="provincesContainer">
+                        <h3>选择省份</h3>
+                        <div id="provincesButtons" class="provinces">
+                            <!-- 动态生成的省份按钮 -->
+                        </div>
+                    </div>
+                    <div id="locationsContainer" style="display: none;">
+                        <h3>景点信息</h3>
+                        <table id="locationsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>地点</th>
+                                    <th>名称</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 动态生成的景点信息 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="distributionContainer" class="chartContainer">
+                    <h3>各省景点分布</h3>
+                    <div id="distributionPieChart" style="height: 400px;"></div>
+                    <div id="scenicSpotsTableContainer" class="tableContainer">
+                        <h3>景点列表</h3>
+                        <table id="scenicSpotsTable">
+                            <thead>
+                                <tr>
+                                    <th onclick="sortTable(0)">景点名</th>
+                                    <th onclick="sortTable(1)">平均评分</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 动态生成的景点信息 -->
+                            </tbody>
+                        </table>
+                        <div class="pagination" id="paginationContainer">
+                            <!-- 动态生成的分页按钮 -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="locationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>景点详情</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="modalBody">
+                <!-- 动态生成的详情信息 -->
+            </div>
+            <div id="pieChartContainer" style="height: 400px; margin-top: 20px;"></div>
+            <div id="barChartContainer" style="height: 500px; margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+    <script>
+        fetch('./scenic_spots.xlsx')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('HTTP error ' + response.status);
+                }
+                return response.arrayBuffer();
+            })
+            .then(arrayBuffer => {
+                console.log('File loaded successfully');
+                const data = new Uint8Array(arrayBuffer);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const sheetName = workbook.SheetNames[0];
+                const sheet = workbook.Sheets[sheetName];
+                const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+                console.log(jsonData);
+                processExcelData(jsonData);
+            })
+            .catch(console.error);
+
+        function processExcelData(data) {
+            const provinces = new Set();
+            const locations = [];
+
+            data.forEach((row, index) => {
+                if (index === 0) return;
+
+                const [id, name, location, url, total_reviews, average_score, positive_reviews, negative_reviews, tag_1, tag_2, tag_3, tag_4, tag_5, tag_6, tag_7, tag_8, tag_9, tag_10, tag_11, tag_12, tag_13, province] = row;
+
+                if (province) {
+                    provinces.add(province);
+                }
+
+                locations.push({ id, location, name, url, total_reviews, average_score, positive_reviews, negative_reviews, tags: [tag_1, tag_2, tag_3, tag_4, tag_5, tag_6, tag_7, tag_8, tag_9, tag_10, tag_11, tag_12, tag_13], province });
+            });
+
+            createProvinceButtons([...provinces]);
+            window.locationsData = locations;
+        }
+
+        function createProvinceButtons(provinces) {
+            const container = document.getElementById('provincesButtons');
+            container.innerHTML = '';
+            provinces.forEach(province => {
+                const button = document.createElement('button');
+                button.textContent = province;
+                button.onclick = () => getLocationsByProvince(province);
+                container.appendChild(button);
+            });
+        }
+
+        function getLocationsByProvince(province) {
+            const locations = window.locationsData.filter(location => location.province === province);
+            displayLocations(locations);
+        }
+
+        function search() {
+            const searchQuery = document.getElementById('searchQuery').value.toLowerCase();
+            console.log('Searching for:', searchQuery);
+
+            const locations = window.locationsData.filter(location =>
+                (location.province && location.province.toLowerCase().includes(searchQuery)) ||
+                (location.id && location.id.toString().toLowerCase().includes(searchQuery)) ||
+                (location.name && location.name.toLowerCase().includes(searchQuery))
+            );
+
+            console.log('Found locations:', locations);
+            displayLocations(locations);
+        }
+
+        function displayLocations(locations) {
+            const tableBody = document.getElementById('locationsTable').getElementsByTagName('tbody')[0];
+            tableBody.innerHTML = '';
+
+            locations.forEach(location => {
+                const row = document.createElement('tr');
+                const cellId = document.createElement('td');
+                cellId.textContent = location.id;
+                row.appendChild(cellId);
+                const cellLocation = document.createElement('td');
+                const locationLink = document.createElement('a');
+                locationLink.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location.location)}`;
+                locationLink.textContent = location.location;
+                locationLink.target = '_blank';
+                cellLocation.appendChild(locationLink);
+                row.appendChild(cellLocation);
+                const cellName = document.createElement('td');
+                const nameLink = document.createElement('a');
+                nameLink.href = "javascript:void(0)";
+                nameLink.textContent = location.name;
+                nameLink.onclick = () => showLocationDetails(location);
+                cellName.appendChild(nameLink);
+                row.appendChild(cellName);
+                tableBody.appendChild(row);
+            });
+
+            document.getElementById('locationsContainer').style.display = 'block';
+        }
+
+        function showLocationDetails(location) {
+            const modalBody = document.getElementById('modalBody');
+            modalBody.innerHTML = `
+                <table>
+                    <tr>
+                        <th>总评论数</th>
+                        <td>${location.total_reviews}</td>
+                    </tr>
+                    <tr>
+                        <th>平均评分</th>
+                        <td>${location.average_score}</td>
+                    </tr>
+                    <tr>
+                        <th>好评数</th>
+                        <td>${location.positive_reviews}</td>
+                    </tr>
+                    <tr>
+                        <th>差评数</th>
+                        <td>${location.negative_reviews}</td>
+                    </tr>
+                    <tr>
+                        <th>评论热词</th>
+                        <td>${location.tags.filter(tag => tag).join(', ')}</td>
+                    </tr>
+                </table>
+                <p>如果想要知道更详细的信息：<a href="${location.url}" target="_blank">${location.url}</a></p>
+            `;
+
+            const modal = document.getElementById('locationModal');
+            modal.style.display = 'block';
+
+            setTimeout(() => {
+                const pieChartContainer = document.getElementById('pieChartContainer');
+                const pieChart = echarts.getInstanceByDom(pieChartContainer) || echarts.init(pieChartContainer);
+                const positiveRatio = location.positive_reviews / location.total_reviews;
+                const negativeRatio = location.negative_reviews / location.total_reviews;
+                pieChart.setOption({
+                    title: {
+                        text: '好评与差评比例',
+                        left: 'center'
+                    },
+                    tooltip: {
+                        trigger: 'item',
+                        formatter: '{a} <br/>{b} : {c} ({d}%)'
+                    },
+                    series: [
+                        {
+                            name: '评论比例',
+                            type: 'pie',
+                            radius: '55%',
+                            center: ['50%', '60%'],
+                            data: [
+                                { value: positiveRatio, name: '好评' },
+                                { value: negativeRatio, name: '差评' },
+                            ],
+                            emphasis: {
+                                itemStyle: {
+                                    shadowBlur: 10,
+                                    shadowOffsetX: 0,
+                                    shadowColor: 'rgba(0, 0, 0, 0.5)'
+                                }
+                            }
+                        }
+                    ]
+                });
+                pieChart.resize();
+
+                const barChartContainer = document.getElementById('barChartContainer');
+                const barChart = echarts.getInstanceByDom(barChartContainer) || echarts.init(barChartContainer);
+                const tagData = location.tags.reduce((acc, tag) => {
+                    if (tag) {
+                        if (!acc[tag]) {
+                            acc[tag] = 0;
+                        }
+                        acc[tag]++;
+                    }
+                    return acc;
+                }, []);
+                barChart.setOption({
+                    title: {
+                        text: '评论热词数量统计'
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: tagData.map(item => item.name),
+                        axisLabel: {
+                            interval: 0,
+                            rotate: 45
+                        }
+                    },
+                    yAxis: {
+                        type: 'value'
+                    },
+                    series: [{
+                        data: tagData.map(item => item.value),
+                        type: 'bar',
+                        label: {
+                            show: true,
+                            position: 'top'
+                        }
+                    }]
+                });
+                barChart.resize();
+            }, 200);
+        }
+
+        function closeModal() {
+            document.getElementById('locationModal').style.display = 'none';
+        }
+
+        function showSearch() {
+            document.getElementById('searchContainer').style.display = 'block';
+            document.getElementById('distributionContainer').style.display = 'none';
+        }
+
+        function showDistribution() {
+            document.getElementById('searchContainer').style.display = 'none';
+            document.getElementById('distributionContainer').style.display = 'block';
+
+            const distributionPieChartContainer = document.getElementById('distributionPieChart');
+            const distributionPieChart = echarts.getInstanceByDom(distributionPieChartContainer) || echarts.init(distributionPieChartContainer);
+            const provinceCounts = window.locationsData.reduce((acc, location) => {
+                if (location.province) {
+                    if (!acc[location.province]) {
+                        acc[location.province] = 0;
+                    }
+                    acc[location.province]++;
+                }
+                return acc;
+            }, {});
+            const distributionData = Object.keys(provinceCounts).map(province => ({
+                name: province,
+                value: provinceCounts[province]
+            }));
+            distributionPieChart.setOption({
+                title: {
+                    text: '各省景点分布',
+                    left: 'center'
+                },
+                tooltip: {
+                    trigger: 'item',
+                    formatter: '{a} <br/>{b} : {c} ({d}%)'
+                },
+                series: [
+                    {
+                        name: '景点数量',
+                        type: 'pie',
+                        radius: '55%',
+                        center: ['50%', '60%'],
+                        data: distributionData,
+                        emphasis: {
+                            itemStyle: {
+                                shadowBlur: 10,
+                                shadowOffsetX: 0,
+                                shadowColor: 'rgba(0, 0, 0, 0.5)'
+                            }
+                        }
+                    }
+                ]
+            });
+
+            distributionPieChart.on('click', function (params) {
+                const provinceName = params.name;
+                const provinceLocations = window.locationsData.filter(location => location.province === provinceName);
+                showProvinceDetails(provinceName, provinceLocations);
+            });
+
+            const scenicSpotsTableContainer = document.getElementById('scenicSpotsTableContainer');
+            const tableBody = document.getElementById('scenicSpotsTable').getElementsByTagName('tbody')[0];
+            const paginationContainer = document.getElementById('paginationContainer');
+            const rowsPerPage = 10;
+            let currentPage = 1;
+            let sortedLocations = [...window.locationsData];
+
+            function renderTablePage(page) {
+                tableBody.innerHTML = '';
+                const start = (page - 1) * rowsPerPage;
+                const end = start + rowsPerPage;
+                const pageLocations = sortedLocations.slice(start, end);
+
+                pageLocations.forEach(location => {
+                    const row = document.createElement('tr');
+                    const cellName = document.createElement('td');
+                    cellName.textContent = location.name;
+                    row.appendChild(cellName);
+                    const cellAverageScore = document.createElement('td');
+                    cellAverageScore.textContent = location.average_score;
+                    row.appendChild(cellAverageScore);
+                    tableBody.appendChild(row);
+                });
+
+                paginationContainer.innerHTML = '';
+                const totalPages = Math.ceil(sortedLocations.length / rowsPerPage);
+
+                for (let i = 1; i <= totalPages; i++) {
+                    const button = document.createElement('button');
+                    button.textContent = i;
+                    button.className = (i === page) ? 'active' : '';
+                    button.onclick = () => {
+                        currentPage = i;
+                        renderTablePage(currentPage);
+                    };
+                    paginationContainer.appendChild(button);
+                }
+            }
+
+            function sortTable(columnIndex) {
+                const sortOrder = tableBody.getAttribute('data-sort-order') === 'asc' ? 'desc' : 'asc';
+                tableBody.setAttribute('data-sort-order', sortOrder);
+                const compare = (a, b) => {
+                    const valueA = columnIndex === 1 ? parseFloat(a.average_score) : a[columnIndex];
+                    const valueB = columnIndex === 1 ? parseFloat(b.average_score) : b[columnIndex];
+                    return (sortOrder === 'asc' ? 1 : -1) * ((valueA > valueB) ? 1 : ((valueA < valueB) ? -1 : 0));
+                };
+                sortedLocations.sort(compare);
+                renderTablePage(currentPage);
+            }
+
+            renderTablePage(currentPage);
+            scenicSpotsTableContainer.style.display = 'block';
+        }
+
+        function showProvinceDetails(province, locations) {
+            const modal = window.open("", "_blank", "width=800,height=600");
+            modal.document.write('<html><head><title>' + province + ' 景点详情</title></head><body>');
+            modal.document.write('<div id="lineChart" style="width: 100%; height: 50%;"></div>');
+            modal.document.write('<div id="barChart" style="width: 100%; height: 50%;"></div>');
+            modal.document.write('</body></html>');
+
+            setTimeout(() => {
+                const lineChartContainer = modal.document.getElementById('lineChart');
+                const lineChart = echarts.init(lineChartContainer);
+                lineChart.setOption({
+                    title: {
+                        text: province + ' 景点及其平均评分'
+                    },
+                    tooltip: {
+                        trigger: 'axis'
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: locations.map(location => location.name)
+                    },
+                    yAxis: {
+                        type: 'value'
+                    },
+                    series: [{
+                        data: locations.map(location => location.average_score),
+                        type: 'line',
+                        label: {
+                            show: true,
+                            position: 'top'
+                        }
+                    }]
+                });
+
+                const barChartContainer = modal.document.getElementById('barChart');
+                const barChart = echarts.init(barChartContainer);
+                barChart.setOption({
+                    title: {
+                        text: province + ' 景点好评率'
+                    },
+                    xAxis: {
+                        type: 'category',
+                        data: locations.map(location => location.name),
+                        axisLabel: {
+                            interval: 0,
+                            rotate: 45
+                        }
+                    },
+                    yAxis: {
+                        type: 'value'
+                    },
+                    series: [{
+                        data: locations.map(location => (location.positive_reviews / location.total_reviews) * 100),
+                        type: 'bar',
+                        label: {
+                            show: true,
+                            position: 'top'
+                        }
+                    }]
+                });
+            }, 500);
+        }
+    </script>
+</body>
+</html>

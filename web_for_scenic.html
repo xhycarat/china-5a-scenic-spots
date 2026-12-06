@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>旅游信息平台</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        
+        .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            padding: 10px;
+            background-color: hsl(223, 82%, 89%);
+        }
+        
+        header {
+            display: flex;
+            align-items: center;
+        }
+        
+        header h2 {
+            margin: 0;
+            color: #333;
+        }
+        
+        .mainContainer {
+            display: flex;
+        }
+        
+        .sideBar {
+            width: 200px;
+            padding: 20px;
+            background-color: hwb(212 83% 3%);
+            border-right: 1px solid hsl(205, 80%, 92%);
+        }
+        
+        .sideBar a {
+            display: block;
+            color: #333;
+            padding: 10px;
+            text-decoration: none;
+        }
+        
+        .sideBar a:hover {
+            background-color: hsl(229, 83%, 68%);
+        }
+        
+        .content {
+            flex-grow: 1;
+            padding: 20px;
+        }
+        
+        .searchBox {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .searchBox input[type="search"] {
+            padding: 8px 10px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            font-size: 16px;
+            outline: none;
+        }
+        
+        .searchBox button {
+            padding: 8px 12px;
+            border: none;
+            background-color: hsl(272, 77%, 66%);
+            color: white;
+            font-size: 16px;
+            margin-left: 10px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        
+        .searchBox button:hover {
+            background-color: hsl(272, 77%, 66%);
+        }
+        
+        .provinces {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .provinces button {
+            flex: 1 1 calc(20% - 10px);
+            padding: 10px;
+            background-color: rgb(140, 197, 247);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: center;
+        }
+        
+        .provinces button:hover {
+            background-color: hwb(290 76% 5%);
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        table, th, td {
+            border: 1px solid hwb(309 61% 2%);
+        }
+        
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        
+        th {
+            background-color: rgb(249, 213, 251);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 10px;
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h2 {
+            margin: 0;
+        }
+        
+        .close {
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .close:hover,
+        .close:focus {
+            color: black;
+        }
+        .active { font-weight: bold; }
+        #locationModal {
+            position: fixed;
+            top: 10%;
+            left: 10%;
+            width: 80%;
+            height: 80%;
+            background-color: white;
+            border: 1px solid #ccc;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: auto;
+        }
+        #modalContent {
+            padding: 20px;
+        }
+        a {
+    color: inherit;
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="container">
+            <header>
+                <h2>旅游信息平台</h2>
+            </header>
+        </div>
+        <div class="mainContainer">
+            <div class="sideBar">
+                <a href="javascript:void(0)" onclick="showSearch()">搜索</a>
+                <a href="./index.html">分布</a>
+                <a href="javascript:void(0)" onclick="showRecommendation()">推荐</a>
+            </div>
+            <div class="content">
+                <div id="searchContainer">
+                    <div class="searchBox">
+                        <input type="search" id="searchQuery" placeholder="请输入..." autocomplete="off">
+                        <button onclick="search()">搜索</button>
+                    </div>
+                    <div id="provincesContainer">
+                        <h3>选择省份</h3>
+                        <div id="provincesButtons" class="provinces">
+                            <!-- 动态生成的省份按钮 -->
+                        </div>
+                    </div>
+                    <div id="locationsContainer" style="display: none;">
+                        <h3>景点信息</h3>
+                        <table id="locationsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>地点</th>
+                                    <th>名称</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 动态生成的景点信息 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="distributionContainer" class="chartContainer">
+                    <h3>各省景点分布</h3>
+                    <div id="distributionPieChart" style="height: 400px;"></div>
+                    <div id="scenicSpotsTableContainer" class="tableContainer">
+                        <h3>景点列表</h3>
+                        <table id="scenicSpotsTable">
+                            <thead>
+                                <tr>
+                                    <th onclick="sortTable(0)">景点名</th>
+                                    <th onclick="sortTable(1)">平均评分</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 动态生成的景点信息 -->
+                            </tbody>
+                        </table>
+                        <div class="pagination" id="paginationContainer">
+                            <!-- 动态生成的分页按钮 -->
+                        </div>
+                    </div>
+                </div>
+
+                <div id="recommendationContainer" style="display: none;">
+                    <div class="searchBox">
+                        <input type="search" id="recommendationQuery" placeholder="请输入关键词..." autocomplete="off">
+                        <button onclick="searchRecommendations()">搜索</button>
+                    </div>
+                    <div id="recommendationsContainer" style="display: none;">
+                        <h3>推荐景点信息</h3>
+                        <table id="recommendationsTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>地点</th>
+                                    <th>名称</th>
+                                    <th>标签</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- 动态生成的推荐景点信息 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="locationModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>景点详情</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="modalBody">
+                <!-- 动态生成的详情信息 -->
+            </div>
+            <div id="pieChartContainer" style="height: 400px; margin-top: 20px;"></div>
+            <div id="barChartContainer" style="height: 500px; margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
+    <script>
+        fetch('./scenic_spots.xlsx')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('HTTP error ' + response.status);
+                }
+                return response.arrayBuffer();
+            })
+            .then(data => {
+                const workbook = XLSX.read(data, { type: 'array' });
+                const sheetName = workbook.SheetNames[0];
+                const sheet = workbook.Sheets[sheetName];
+                const json = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+
+                window.scenicSpots = json.slice(1).map(row => {
+                    return {
+                        id: row[0],
+                        name: row[1],
+                        location: row[2],
+                        address: row[3],
+                        phoneNumber: row[4],
+                        rating: row[5],
+                        popularity: row[6],
+                        reviews: row[7],
+                        tag_5: row[8],
+                        tag_6: row[9],
+                        tag_7: row[10],
+                        tag_8: row[11],
+                        tag_9: row[12],
+                        tag_10: row[13],
+                        tag_11: row[14],
+                        tag_12: row[15],
+                        tag_13: row[16],
+                    };
+                });
+
+                generateProvinceButtons();
+                generateScenicSpotsTable();
+            })
+            .catch(error => {
+                console.error('Error fetching or processing the Excel file:', error);
+            });
+
+        function showSearch() {
+            document.getElementById('searchContainer').style.display = 'block';
+            document.getElementById('distributionContainer').style.display = 'none';
+            document.getElementById('recommendationContainer').style.display = 'none';
+        }
+
+        function showDistribution() {
+            document.getElementById('searchContainer').style.display = 'none';
+            document.getElementById('distributionContainer').style.display = 'block';
+            document.getElementById('recommendationContainer').style.display = 'none';
+        }
+
+        function showRecommendation() {
+            document.getElementById('searchContainer').style.display = 'none';
+            document.getElementById('distributionContainer').style.display = 'none';
+            document.getElementById('recommendationContainer').style.display = 'block';
+        }
+
+        function searchRecommendations() {
+            const query = document.getElementById('recommendationQuery').value.trim().toLowerCase();
+            const results = window.scenicSpots.filter(spot => {
+                for (let i = 8; i <= 16; i++) {
+                    if (spot[`tag_${i}`] && spot[`tag_${i}`].toLowerCase().includes(query)) {
+                        return true;
+                    }
+                }
+                return false;
+            });
+
+            const tableBody = document.getElementById('recommendationsTable').querySelector('tbody');
+            tableBody.innerHTML = '';
+            results.forEach(spot => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${spot.id}</td>
+                    <td>${spot.location}</td>
+                    <td>${spot.name}</td>
+                    <td>${[spot.tag_5, spot.tag_6, spot.tag_7, spot.tag_8, spot.tag_9, spot.tag_10, spot.tag_11, spot.tag_12, spot.tag_13].filter(Boolean).join(', ')}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            document.getElementById('recommendationsContainer').style.display = results.length > 0 ? 'block' : 'none';
+        }
+
+        function generateProvinceButtons() {
+            const provinces = [...new Set(window.scenicSpots.map(spot => spot.location))];
+            const provincesButtonsContainer = document.getElementById('provincesButtons');
+            provincesButtonsContainer.innerHTML = '';
+            provinces.forEach(province => {
+                const button = document.createElement('button');
+                button.textContent = province;
+                button.onclick = () => showLocations(province);
+                provincesButtonsContainer.appendChild(button);
+            });
+        }
+
+        function showLocations(province) {
+            const locations = window.scenicSpots.filter(spot => spot.location === province);
+            const tableBody = document.getElementById('locationsTable').querySelector('tbody');
+            tableBody.innerHTML = '';
+            locations.forEach(spot => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${spot.id}</td>
+                    <td><a href="#" onclick="showLocationOnMap('${spot.address}')">${spot.location}</a></td>
+                    <td>${spot.name}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+
+            document.getElementById('locationsContainer').style.display = locations.length > 0 ? 'block' : 'none';
+        }
+
+        function showLocationOnMap(address) {
+            window.open(`https://maps.google.com/?q=${encodeURIComponent(address)}`);
+        }
+
+        function generateScenicSpotsTable() {
+            const tableBody = document.getElementById('scenicSpotsTable').querySelector('tbody');
+            tableBody.innerHTML = '';
+            window.scenicSpots.forEach(spot => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${spot.name}</td>
+                    <td>${spot.rating}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function sortTable(columnIndex) {
+            const table = document.getElementById('scenicSpotsTable');
+            const rows = Array.from(table.rows).slice(1);
+            const sortedRows = rows.sort((a, b) => {
+                const cellA = a.cells[columnIndex].textContent;
+                const cellB = b.cells[columnIndex].textContent;
+                return columnIndex === 1 ? parseFloat(cellA) - parseFloat(cellB) : cellA.localeCompare(cellB);
+            });
+            const tbody = table.querySelector('tbody');
+            sortedRows.forEach(row => tbody.appendChild(row));
+        }
+
+        function closeModal() {
+            document.getElementById('locationModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
